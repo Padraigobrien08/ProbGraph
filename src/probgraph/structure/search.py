@@ -159,13 +159,13 @@ def _legal_moves(graph: _Graph, rules: _Constraints) -> list[Move]:
                     and not graph.reaches(a, b, skip=(a, b))
                 ):
                     moves.append(("reverse", a, b))
-            elif b not in graph.parents[a]:
-                if (
-                    (a, b) not in rules.forbidden
-                    and rules.room(graph, b)
-                    and not graph.reaches(b, a)
-                ):
-                    moves.append(("add", a, b))
+            elif (
+                b not in graph.parents[a]
+                and (a, b) not in rules.forbidden
+                and rules.room(graph, b)
+                and not graph.reaches(b, a)
+            ):
+                moves.append(("add", a, b))
     order = {"add": 0, "delete": 1, "reverse": 2}
     names = {n: i for i, n in enumerate(graph.names)}
     return sorted(moves, key=lambda m: (names[m[1]], names[m[2]], order[m[0]]))
