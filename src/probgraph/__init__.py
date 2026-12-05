@@ -1,4 +1,4 @@
-"""ProbGraph: discrete directed probabilistic graphical models from first principles."""
+"""ProbGraph: discrete graphical models, directed and undirected, from first principles."""
 
 from probgraph.distributions import TabularCPD
 from probgraph.factors import DiscreteFactor
