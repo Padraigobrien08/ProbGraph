@@ -462,3 +462,44 @@ def test_f9_normalise(phi):
         p = phi.normalise()
         assert p.total() == pytest.approx(1.0, abs=1e-12)
         assert p.scope == phi.scope
+
+
+# ---------------------------------------------------------------------------
+# Display
+# ---------------------------------------------------------------------------
+
+
+def test_str_lists_every_assignment_with_its_value():
+    phi = DiscreteFactor([A, B], [[0.1, 0.2, 0.3], [0.4, 0.5, 0.25]])
+    assert str(phi) == "\n".join(
+        [
+            "A   B   φ",
+            "a0  b0  0.1",
+            "a0  b1  0.2",
+            "a0  b2  0.3",
+            "a1  b0  0.4",
+            "a1  b1  0.5",
+            "a1  b2  0.25",
+        ]
+    )
+
+
+def test_str_rows_agree_with_value_lookup():
+    phi = DiscreteFactor([A, B, C], np.arange(1, 13, dtype=float).reshape(2, 3, 2))
+    rows = str(phi).splitlines()[1:]
+    assert len(rows) == 12
+    for line in rows:
+        a, b, c, x = line.split()
+        assert float(x) == pytest.approx(phi.value({"A": a, "B": b, "C": c}))
+
+
+def test_str_is_capped_for_large_factors():
+    vs = [DiscreteVariable(f"X{i}", ("0", "1")) for i in range(6)]  # 64 rows
+    lines = str(DiscreteFactor(vs, np.ones((2,) * 6))).splitlines()
+    assert len(lines) == 1 + 20 + 1
+    assert lines[-1] == "… 44 more rows"
+
+
+def test_repr_stays_compact():
+    phi = DiscreteFactor([A, B], np.ones((2, 3)))
+    assert repr(phi) == "DiscreteFactor(scope=('A', 'B'), shape=(2, 3))"

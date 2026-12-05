@@ -275,3 +275,9 @@ def test_mixing_spaces_is_a_type_error():
     with pytest.raises(TypeError):
         LogFactor.from_factor(phi) * phi  # type: ignore[operator]
     assert not LogFactor.from_factor(phi).allclose(phi)  # type: ignore[arg-type]
+
+
+def test_str_labels_log_values():
+    a = DiscreteVariable("A", ("a0", "a1"))
+    lines = str(LogFactor([a], [0.0, -math.inf])).splitlines()
+    assert lines == ["A   log φ", "a0  0", "a1  -inf"]

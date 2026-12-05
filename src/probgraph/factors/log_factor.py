@@ -40,6 +40,7 @@ class LogFactor(_NamedTable):
 
     __slots__ = ()
     _kind = "Log factor"
+    _value_label = "log φ"
 
     def __init__(self, variables: Sequence[DiscreteVariable], log_values: ArrayLike) -> None:
         variables = _validate_variables(variables)

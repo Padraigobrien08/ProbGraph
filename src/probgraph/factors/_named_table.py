@@ -10,6 +10,7 @@ log-sum-exp), and how two tables are compared.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
+from itertools import islice
 from typing import ClassVar, Self
 
 import numpy as np
@@ -177,6 +178,29 @@ class _NamedTable:
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(scope={self.names}, shape={self._values.shape})"
+
+    #: Column heading for the entries in ``str()``.
+    _value_label: ClassVar[str] = "φ"
+    #: ``str()`` shows at most this many rows.
+    _max_rows: ClassVar[int] = 20
+
+    def __str__(self) -> str:
+        """One row per assignment, in storage order, e.g. for ``print(factor)``."""
+        header = [*self.names, self._value_label]
+        rows = [
+            [*(v.states[i] for v, i in zip(self._variables, idx, strict=True)), f"{x:.6g}"]
+            for idx in islice(np.ndindex(self._values.shape), self._max_rows)
+            for x in [self._values[idx]]
+        ]
+        widths = [max(len(r[c]) for r in [header, *rows]) for c in range(len(header))]
+        lines = [
+            "  ".join(cell.ljust(w) for cell, w in zip(r, widths, strict=True)).rstrip()
+            for r in [header, *rows]
+        ]
+        hidden = self._values.size - len(rows)
+        if hidden > 0:
+            lines.append(f"… {hidden} more rows")
+        return "\n".join(lines)
 
 
 def _validate_variables(variables: Sequence[DiscreteVariable]) -> tuple[DiscreteVariable, ...]:
